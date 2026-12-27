@@ -1,0 +1,5 @@
+Natural Language Processing (NLP) is a subfield of Artificial Intelligence!
+In 2026, students at SMIU are building simple tools to clean noisy text,
+remove common stopwords, and analyze word frequencies in Python.
+The quick brown fox jumps over the lazy dog, and the dog is not very happy about it.
+
