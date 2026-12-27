@@ -1,4 +1,4 @@
-# Stopword Removal Tool (NLP Project — BS Software Engineering, SMIU)
+# Stopword Removal Tool NLP Project
 
 A clean, modular Python 3 NLP tool built with **NLTK**, **scikit-learn**, and **matplotlib** for text preprocessing, English & Urdu stopword removal, stemming/lemmatization, word-frequency visualization, and Naive Bayes classification evaluation.
 
