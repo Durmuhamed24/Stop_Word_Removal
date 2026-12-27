@@ -7,6 +7,9 @@ A clean, modular Python 3 NLP tool built with **NLTK**, **scikit-learn**, and **
 ```text
 stopword_tool/
 ├── main.py                  # Interactive CLI & argument-based runner
+├── web_app.py               # Lightweight web UI server (http://127.0.0.1:8000)
+├── templates/
+│   └── index.html           # Responsive web UI (English/Urdu, charts, NB eval)
 ├── preprocessing.py         # Modular NLP functions & Naive Bayes evaluation
 ├── urdu_stopwords.txt       # 60 common Urdu stopwords (UTF-8)
 ├── sample_input.txt         # Sample English text file for testing
@@ -26,7 +29,13 @@ pip install -r requirements.txt
 
 ## How to Run
 
-### 1. Run the Built-in Demo (English + Urdu + Naive Bayes Evaluation)
+### 1. Launch the Web UI (Recommended)
+```bash
+python3 web_app.py
+```
+Then open `http://127.0.0.1:8000` in your browser (it opens automatically).
+
+### 2. Run the Built-in CLI Demo (English + Urdu + Naive Bayes Evaluation)
 ```bash
 python3 main.py --demo --save-chart freq_chart.png
 ```

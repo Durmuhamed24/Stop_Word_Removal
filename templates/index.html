@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopword Removal Tool — NLP Project (SMIU)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --chip-bg: #fee2e2;
+      --chip-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 20px 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 1.45rem; }
+    .topbar p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: #1e3a8a;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="text"], input[type="file"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    textarea:focus, select:focus, input:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi.green { border-top-color: var(--success); }
+    .kpi .label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .text-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 84px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .chart-img {
+      width: 100%;
+      max-width: 960px;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Stopword Removal Tool</h1>
+        <p>BS Software Engineering, SMIU &bull; NLTK + scikit-learn + Matplotlib</p>
+      </div>
+      <div style="font-size: 0.85rem; opacity: 0.9;">
+        English &amp; Urdu Preprocessing &bull; Naive Bayes Evaluation
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPipelineBtn" onclick="switchTab('pipeline')">Text Preprocessing</button>
+      <button class="tab-btn" id="tabEvalBtn" onclick="switchTab('eval')">Naive Bayes Evaluation</button>
+    </div>
+
+    <div id="errorBanner" class="error-banner"></div>
+
+    <!-- TAB 1: PREPROCESSING PIPELINE -->
+    <section id="pipelineSection">
+      <div class="card">
+        <h2>1. Input &amp; Configuration</h2>
+        <div class="controls-grid">
+          <div>
+            <label for="languageSelect">Language</label>
+            <select id="languageSelect" onchange="handleLanguageChange()">
+              <option value="english" selected>English (NLTK Stopwords)</option>
+              <option value="urdu">Urdu (60-Word Custom List)</option>
+            </select>
+          </div>
+          <div>
+            <label for="normSelect">Normalization (English)</label>
+            <select id="normSelect">
+              <option value="lemmatize" selected>WordNet Lemmatization</option>
+              <option value="stem">Porter Stemming</option>
+              <option value="both">Both (Stem + Lemmatize)</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <div>
+            <label for="customStops">Custom Stopwords (comma-separated)</label>
+            <input type="text" id="customStops" placeholder="e.g. smiu, project, data" />
+          </div>
+          <div>
+            <label for="fileInput">Or Upload a .txt File</label>
+            <input type="file" id="fileInput" accept=".txt" onchange="handleTextFileUpload(event)" />
+          </div>
+        </div>
+
+        <label for="rawText">Input Text</label>
+        <textarea id="rawText" placeholder="Type or paste English or Urdu text here..."></textarea>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="runBtn" onclick="runPipeline()">Run Stopword Removal</button>
+          <button class="btn btn-secondary" onclick="loadEnglishSample()">Load English Sample</button>
+          <button class="btn btn-secondary" onclick="loadUrduSample()">Load Urdu Sample</button>
+          <button class="btn btn-secondary" onclick="clearInput()">Clear</button>
+        </div>
+      </div>
+
+      <div id="resultsArea" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Total Words Before</div>
+            <div class="value" id="kpiBefore">0</div>
+          </div>
+          <div class="kpi green">
+            <div class="label">Total Words After</div>
+            <div class="value" id="kpiAfter">0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Stopwords Removed</div>
+            <div class="value" id="kpiRemoved">0</div>
+          </div>
+          <div class="kpi green">
+            <div class="label">Text Reduction</div>
+            <div class="value" id="kpiPct">0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Original vs. Cleaned Output</h2>
+          <div class="split-grid">
+            <div>
+              <label>Original Text</label>
+              <div class="text-box" id="outOriginal"></div>
+            </div>
+            <div>
+              <label>Cleaned Text (Stopwords Removed)</label>
+              <div class="text-box" id="outCleaned"></div>
+            </div>
+            <div id="stemmedWrap" class="hidden">
+              <label>Stemmed Text (PorterStemmer)</label>
+              <div class="text-box" id="outStemmed"></div>
+            </div>
+            <div id="lemmatizedWrap" class="hidden">
+              <label>Lemmatized Text (WordNetLemmatizer)</label>
+              <div class="text-box" id="outLemmatized"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>3. Removed Stopwords</h2>
+          <div id="removedChips" class="chips"></div>
+        </div>
+
+        <div class="card">
+          <h2>4. Top 10 Most Frequent Words (Before vs. After)</h2>
+          <img id="freqChart" class="chart-img" alt="Top 10 Word Frequencies Chart" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NAIVE BAYES EVALUATION -->
+    <section id="evalSection" class="hidden">
+      <div class="card">
+        <h2>Mini Evaluation: Naive Bayes Spam Classifier</h2>
+        <p style="color: var(--muted); margin-top: 0;">
+          Trains <code>MultinomialNB</code> with <code>CountVectorizer</code> on the same 75/25 train/test split
+          with and without stopword removal to demonstrate vocabulary reduction and classification accuracy.
+        </p>
+
+        <div class="controls-grid">
+          <div>
+            <label for="datasetFile">Optional Kaggle SMS Dataset (.csv or .txt/.tsv)</label>
+            <input type="file" id="datasetFile" accept=".csv,.txt,.tsv" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="evalBtn" onclick="runEvaluation()">Run Naive Bayes Evaluation</button>
+          <span style="font-size: 0.85rem; color: var(--muted);">
+            Leave file empty to use the built-in 40-message SMS Spam/Ham dataset.
+          </span>
+        </div>
+      </div>
+
+      <div id="evalResults" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Vocab (With Stopwords)</div>
+            <div class="value" id="evalVocabWith">-</div>
+          </div>
+          <div class="kpi green">
+            <div class="label">Vocab (No Stopwords)</div>
+            <div class="value" id="evalVocabWithout">-</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Accuracy WITHOUT Removal</div>
+            <div class="value" id="evalAccWithout">-</div>
+          </div>
+          <div class="kpi green">
+            <div class="label">Accuracy WITH Removal</div>
+            <div class="value" id="evalAccWith">-</div>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Dataset Used:</strong> <span id="evalDatasetName"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ENGLISH_SAMPLE =
+      "Natural Language Processing is one of the most exciting fields in Artificial " +
+      "Intelligence! In 2026, students at SMIU are building smart tools that clean " +
+      "noisy text, remove common stopwords, and analyze word frequencies. " +
+      "The quick brown fox jumps over the lazy dog, and the dog is not very happy " +
+      "about the noise in the data.";
+
+    const URDU_SAMPLE =
+      "یہ ایک قدرتی زبان کی پروسیسنگ کا منصوبہ ہے اور ہم اس میں غیر ضروری الفاظ " +
+      "کو ختم کر رہے ہیں تاکہ متن صاف ہو جائے۔ طلبہ یونیورسٹی میں محنت سے کام کرتے ہیں۔";
+
+    function showError(msg) {
+      const el = document.getElementById("errorBanner");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+      } else {
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+    }
+
+    function switchTab(tab) {
+      showError("");
+      const isPipeline = tab === "pipeline";
+      document.getElementById("pipelineSection").classList.toggle("hidden", !isPipeline);
+      document.getElementById("evalSection").classList.toggle("hidden", isPipeline);
+      document.getElementById("tabPipelineBtn").classList.toggle("active", isPipeline);
+      document.getElementById("tabEvalBtn").classList.toggle("active", !isPipeline);
+    }
+
+    function handleLanguageChange() {
+      const lang = document.getElementById("languageSelect").value;
+      const isUrdu = lang === "urdu";
+      document.getElementById("normSelect").disabled = isUrdu;
+      const dir = isUrdu ? "rtl" : "ltr";
+      document.getElementById("rawText").dir = dir;
+      document.getElementById("outOriginal").dir = dir;
+      document.getElementById("outCleaned").dir = dir;
+    }
+
+    function loadEnglishSample() {
+      document.getElementById("languageSelect").value = "english";
+      document.getElementById("customStops").value = "smiu";
+      handleLanguageChange();
+      document.getElementById("rawText").value = ENGLISH_SAMPLE;
+    }
+
+    function loadUrduSample() {
+      document.getElementById("languageSelect").value = "urdu";
+      document.getElementById("customStops").value = "";
+      handleLanguageChange();
+      document.getElementById("rawText").value = URDU_SAMPLE;
+    }
+
+    function clearInput() {
+      document.getElementById("rawText").value = "";
+      document.getElementById("resultsArea").classList.add("hidden");
+      showError("");
+    }
+
+    function handleTextFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("rawText").value = e.target.result;
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    async function runPipeline() {
+      showError("");
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      try {
+        const res = await fetch("/api/process", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: document.getElementById("rawText").value,
+            language: document.getElementById("languageSelect").value,
+            custom_stopwords: document.getElementById("customStops").value,
+            norm_mode: document.getElementById("normSelect").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          showError(data.error || "Failed to process text.");
+          return;
+        }
+
+        document.getElementById("kpiBefore").textContent = data.stats.total_before;
+        document.getElementById("kpiAfter").textContent = data.stats.total_after;
+        document.getElementById("kpiRemoved").textContent = data.stats.removed_count;
+        document.getElementById("kpiPct").textContent = data.stats.reduction_pct + "%";
+
+        document.getElementById("outOriginal").textContent = data.original_text;
+        document.getElementById("outCleaned").textContent = data.cleaned_text || "(none)";
+
+        const stemWrap = document.getElementById("stemmedWrap");
+        if (data.stemmed_text !== null) {
+          stemWrap.classList.remove("hidden");
+          document.getElementById("outStemmed").textContent = data.stemmed_text;
+        } else {
+          stemWrap.classList.add("hidden");
+        }
+
+        const lemWrap = document.getElementById("lemmatizedWrap");
+        if (data.lemmatized_text !== null) {
+          lemWrap.classList.remove("hidden");
+          document.getElementById("outLemmatized").textContent = data.lemmatized_text;
+        } else {
+          lemWrap.classList.add("hidden");
+        }
+
+        const chips = document.getElementById("removedChips");
+        chips.innerHTML = "";
+        if (data.removed_stopwords.length === 0) {
+          chips.innerHTML = '<span style="color: var(--muted);">No stopwords removed.</span>';
+        } else {
+          data.removed_stopwords.forEach((word) => {
+            const span = document.createElement("span");
+            span.className = "chip";
+            span.textContent = word;
+            chips.appendChild(span);
+          });
+        }
+
+        const chartEl = document.getElementById("freqChart");
+        if (data.chart_base64) {
+          chartEl.src = "data:image/png;base64," + data.chart_base64;
+          chartEl.style.display = "block";
+        } else {
+          chartEl.style.display = "none";
+        }
+
+        document.getElementById("resultsArea").classList.remove("hidden");
+      } catch (err) {
+        showError("Request failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Stopword Removal";
+      }
+    }
+
+    async function runEvaluation() {
+      showError("");
+      const btn = document.getElementById("evalBtn");
+      btn.disabled = true;
+      btn.textContent = "Evaluating...";
+
+      try {
+        const fileInput = document.getElementById("datasetFile");
+        let payload = {};
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          payload.dataset_name = file.name;
+          payload.dataset_content = await file.text();
+        }
+
+        const res = await fetch("/api/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          showError(data.error || "Evaluation failed.");
+          return;
+        }
+
+        document.getElementById("evalVocabWith").textContent = data.vocab_with_stopwords;
+        document.getElementById("evalVocabWithout").textContent = data.vocab_without_stopwords;
+        document.getElementById("evalAccWithout").textContent = data.accuracy_without_removal + "%";
+        document.getElementById("evalAccWith").textContent = data.accuracy_with_removal + "%";
+        document.getElementById("evalDatasetName").textContent = data.dataset;
+        document.getElementById("evalResults").classList.remove("hidden");
+      } catch (err) {
+        showError("Evaluation failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Naive Bayes Evaluation";
+      }
+    }
+
+    // Preload English sample on startup for a smooth first impression
+    loadEnglishSample();
+  </script>
+</body>
+</html>
+
